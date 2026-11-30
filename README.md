@@ -37,10 +37,25 @@ public class Day1_2025 : AdventDayBase
 
 ### 2. Add Your Input File
 
-Place your puzzle input in the appropriate folder:
+Set the `AOC_SESSION` environment variable to your adventofcode.com `session` cookie (browser dev tools -> Application/Storage -> Cookies) and the input will be downloaded on first run to:
 ```
 2025/Inputs/Day1.txt
 ```
+
+Windows (PowerShell):
+```powershell
+setx AOC_SESSION "your-session-cookie"
+```
+
+Linux / macOS (bash, use `~/.zshrc` for zsh):
+```bash
+echo 'export AOC_SESSION="your-session-cookie"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+Restart your IDE and terminals so they pick up the variable.
+
+Cached inputs are never downloaded again. Without `AOC_SESSION`, place the file there yourself.
 
 ### 3. Run Your Solution
 

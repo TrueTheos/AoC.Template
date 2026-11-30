@@ -13,6 +13,8 @@ public abstract class AdventDayBase : IAdventDay
     protected readonly string Input;
     protected ReadOnlySpan<char> InputSpan => Input.AsSpan();
 
+    public string? Result { get; private set; }
+
     protected AdventDayBase(string input)
     {
         Input = input;
@@ -23,6 +25,8 @@ public abstract class AdventDayBase : IAdventDay
 
     protected void PrintResult(object result)
     {
+        Result = result.ToString();
+
         if (!_silentMode)
         {
             Console.WriteLine(result.ToString());

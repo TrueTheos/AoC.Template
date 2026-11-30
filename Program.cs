@@ -1,4 +1,5 @@
 ﻿using System.Reflection;
+using System.Text.RegularExpressions;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Running;
 
@@ -16,6 +17,8 @@ public class Program
             int year = PromptInt("Enter the year:", y => Days.Keys.Any(k => k.year == y), "Year not found in available solutions.");
             int day = PromptInt("Enter the day:", d => Days.ContainsKey((year, d)), $"Day not found for year {year}.");
             int part = PromptInt("Enter the part (1 or 2):", p => p == 1 || p == 2, "Part must be 1 or 2.");
+
+            DownloadInputIfMissing(year, day);
 
             if (shouldBenchmark)
             {
@@ -93,6 +96,82 @@ public class Program
             adventDay.SolvePart1();
         else
             adventDay.SolvePart2();
+
+        if (adventDay is AdventDayBase { Result: { } result })
+        {
+            SubmitAnswer(year, day, part, result);
+        }
+    }
+
+    private static HttpClient CreateClient(string session)
+    {
+        var client = new HttpClient();
+        client.DefaultRequestHeaders.Add("Cookie", $"session={session}");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("AoC.Template");
+        return client;
+    }
+
+    private static void SubmitAnswer(int year, int day, int part, string answer)
+    {
+        string session = Environment.GetEnvironmentVariable("AOC_SESSION");
+        if (string.IsNullOrWhiteSpace(session) || !PromptYesNo($"Submit answer {answer} for part {part}?"))
+        {
+            return;
+        }
+
+        using var client = CreateClient(session);
+        var content = new FormUrlEncodedContent(new Dictionary<string, string> { ["level"] = part.ToString(), ["answer"] = answer });
+        using var response = client.PostAsync($"https://adventofcode.com/{year}/day/{day}/answer", content).GetAwaiter().GetResult();
+        response.EnsureSuccessStatusCode();
+        string html = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+
+        Console.WriteLine(DescribeSubmission(html));
+    }
+
+    private static string DescribeSubmission(string html)
+    {
+        if (html.Contains("That's the right answer"))
+            return "Correct!";
+        if (html.Contains("answer is too high"))
+            return "Wrong, too high.";
+        if (html.Contains("answer is too low"))
+            return "Wrong, too low.";
+        if (html.Contains("That's not the right answer"))
+            return "Wrong.";
+
+        var wait = Regex.Match(html, @"You have (.+?) left to wait");
+        if (wait.Success)
+            return $"Answered too recently, wait {wait.Groups[1].Value}.";
+        if (html.Contains("Did you already complete it"))
+            return "Already solved, or the previous part isn't solved yet.";
+
+        string article = Regex.Match(html, "<article>(.*?)</article>", RegexOptions.Singleline).Groups[1].Value;
+        return $"Unrecognized response: {Regex.Replace(article, "<.*?>", "")}";
+    }
+
+    private static void DownloadInputIfMissing(int year, int day)
+    {
+        string inputsFolder = Path.Combine(GetProjectRoot(), year.ToString(), "Inputs");
+        string filePath = Path.Combine(inputsFolder, $"Day{day}.txt");
+
+        if (File.Exists(filePath))
+        {
+            return;
+        }
+
+        string session = Environment.GetEnvironmentVariable("AOC_SESSION");
+        if (string.IsNullOrWhiteSpace(session))
+        {
+            Console.WriteLine("Input file not found and AOC_SESSION environment variable is not set. Skipping download.");
+            return;
+        }
+
+        using var client = CreateClient(session);
+        string input = client.GetStringAsync($"https://adventofcode.com/{year}/day/{day}/input").GetAwaiter().GetResult();
+
+        Directory.CreateDirectory(inputsFolder);
+        File.WriteAllText(filePath, input);
+        Console.WriteLine($"Downloaded input to {filePath}");
     }
 
     private static string ReadInputFile(int year, int day)
