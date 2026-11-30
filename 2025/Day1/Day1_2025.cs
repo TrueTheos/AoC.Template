@@ -14,6 +14,6 @@ public class Day1_2025 : AdventDayBase
 
     public override void SolvePart2()
     {
-        PrintResult(InputSpan.ToString());
+        PrintResult(Input);
     }
 }

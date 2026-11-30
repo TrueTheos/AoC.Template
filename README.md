@@ -16,21 +16,16 @@ public class Day1_2025 : AdventDayBase
 
     public override void SolvePart1()
     {
-        // Use Input for string-based processing
-        var lines = Input.Split('\n');
-        int result = lines.Length;
-        PrintResult(result);
+        // Use Input with the helpers from Utils/: Lines(), Blocks(), Ints(), ToGrid(), ...
+        string[] lines = Input.Lines();
+        PrintResult(lines.Length);
     }
 
     public override void SolvePart2()
     {
-        // Use InputSpan for span processing
-        int count = 0;
-        foreach (var line in InputSpan.EnumerateLines())
-        {
-            count++;
-        }
-        PrintResult(count);
+        // Grids and points: Find(), FindAll(), Neighbors4(), Ray(), Regions(), ...
+        Grid<char> grid = Input.ToGrid();
+        PrintResult(grid.FindAll('#').Count());
     }
 }
 ```

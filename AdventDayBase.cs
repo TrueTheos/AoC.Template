@@ -11,7 +11,6 @@ public abstract class AdventDayBase : IAdventDay
     private bool _silentMode = false;
 
     protected readonly string Input;
-    protected ReadOnlySpan<char> InputSpan => Input.AsSpan();
 
     public string? Result { get; private set; }
 
