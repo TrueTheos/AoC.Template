@@ -12,6 +12,12 @@ public static class EnumerableExtensions
         public long Product() => source.Aggregate(1L, (a, b) => checked(a * b));
     }
 
+    extension<T>(IEnumerable<T> source) where T : notnull
+    {
+        public IEnumerable<T> MostCommon(int n) => source.CountBy(x => x).OrderByDescending(kv => kv.Value).Take(n).Select(kv => kv.Key);
+        public IEnumerable<T> LeastCommon(int n) => source.CountBy(x => x).OrderBy(kv => kv.Value).Take(n).Select(kv => kv.Key);
+    }
+
     extension<T>(IReadOnlyList<T> source)
     {
         public IEnumerable<T[]> Windows(int size)
